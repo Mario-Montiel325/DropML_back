@@ -1,8 +1,9 @@
 import {supabarse} from '../../lib/supabaseClient';
-import { ok, error, metodoNoPermitido } from '../../lib/respuesta';
+import { ok, error, metodoNoPermitido, preflight } from '@/lib/respuesta';
 import { ESTADOS_TUBERIA } from '../../lib/catalogos';
 
 export default async function handler(req, res) {
+    if (preflight(req, res)) return;
   if (req.method !== 'GET') return metodoNoPermitido(res);
 
   const [materiales, superficies] = await Promise.all([
