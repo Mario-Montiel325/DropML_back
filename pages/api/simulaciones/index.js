@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import { conSesion } from '@/lib/middleware';
+import { verificarToken } from '@/lib/auth';
 import { ok, error, metodoNoPermitido, preflight } from '@/lib/respuesta';
-import { listarSimulaciones } from '@/lib/simulaciones';
+import { listarSimulaciones, guardarSimulacion } from '@/lib/simulaciones';
 import { validarSimulacion } from '@/lib/validacion/simulacion';
 import { simular } from '@/lib/calculo/simular';
 
@@ -11,7 +12,14 @@ const historial = conSesion(async (req, res) => {
     return ok(res, simulaciones);
 });
 
-// POST: calcula una simulación. Funciona sin sesión (invitado).
+// El token es opcional: sin token o con un token malo, se trata como invitado
+function usuarioDelToken(req) {
+    const cabecera = req.headers.authorization || '';
+    if (!cabecera.startsWith('Bearer ')) return null;
+    return verificarToken(cabecera.slice(7)); // regresa null si no es válido
+}
+
+// POST: calcula una simulación. Funciona sin sesión (invitado); con sesión también la guarda.
 async function crear(req, res) {
     try {
         // 1. Validar en el back (tipos, rangos y que colonia, material y superficie existan)
@@ -49,7 +57,19 @@ async function crear(req, res) {
             return error(res, 500, 'Error del servidor');
         }
 
-        return ok(res, { resultados, detalle });
+        // 4. Con sesión válida se guarda; si el guardado falla, no se pierde el resultado
+        const usuario = usuarioDelToken(req);
+        let id = null;
+        if (usuario) {
+            try {
+                const guardada = await guardarSimulacion(usuario.id, datos, resultados);
+                id = guardada.id;
+            } catch (e) {
+                console.error('No se pudo guardar la simulación:', e);
+            }
+        }
+
+        return ok(res, { resultados, detalle, id });
     } catch (e) {
         console.error(e);
         return error(res, 500, 'Error del servidor');
