@@ -1,6 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { conSesion } from '@/lib/middleware';
-import { verificarToken } from '@/lib/auth';
+import { conSesion, obtenerSesion } from '@/lib/middleware';
 import { ok, error, metodoNoPermitido, preflight } from '@/lib/respuesta';
 import { listarSimulaciones, guardarSimulacion } from '@/lib/simulaciones';
 import { validarSimulacion } from '@/lib/validacion/simulacion';
@@ -11,13 +10,6 @@ const historial = conSesion(async (req, res) => {
     const simulaciones = await listarSimulaciones(req.usuario.id);
     return ok(res, simulaciones);
 });
-
-// El token es opcional: sin token o con un token malo, se trata como invitado
-function usuarioDelToken(req) {
-    const cabecera = req.headers.authorization || '';
-    if (!cabecera.startsWith('Bearer ')) return null;
-    return verificarToken(cabecera.slice(7)); // regresa null si no es válido
-}
 
 // POST: calcula una simulación. Funciona sin sesión (invitado); con sesión también la guarda.
 async function crear(req, res) {
@@ -57,8 +49,15 @@ async function crear(req, res) {
             return error(res, 500, 'Error del servidor');
         }
 
-        // 4. Con sesión válida se guarda; si el guardado falla, no se pierde el resultado
-        const usuario = usuarioDelToken(req);
+        // 4. Con sesión válida se guarda; si algo falla, no se pierde el resultado.
+        // obtenerSesion (de Mario) revisa el token y que la cuenta siga activa en la base.
+        let usuario = null;
+        try {
+            usuario = await obtenerSesion(req);
+        } catch (e) {
+            console.error('No se pudo revisar la sesión:', e);
+        }
+
         let id = null;
         if (usuario) {
             try {

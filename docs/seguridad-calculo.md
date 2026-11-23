@@ -13,5 +13,5 @@ Rutas revisadas: POST /api/simulaciones y el cálculo de lib/calculo/.
 | Errores | El cliente recibe mensajes genéricos ("Error del servidor"); el detalle va a console.error | OK |
 | Datos sensibles en la respuesta | Solo resultados, detalle e id | OK |
 | Llaves y secretos | Nada escrito en el código: vienen de .env.local (process.env) | OK |
-| Cuenta desactivada | El POST solo verifica la firma del token (vigencia de 2 h) | Pendiente: confirmar con Mario si conSesion revisa la cuenta en la base |
+| Cuenta desactivada | El POST usa obtenerSesion (lib/middleware.js), que consulta la tabla usuarios y rechaza cuentas desactivadas | Corregido |
 | Límite de uso | La ruta pública no tiene límite de peticiones | Limitación conocida, no está en el plan |
