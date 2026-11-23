@@ -11,7 +11,7 @@ export default async function handler(req, res) {
 
   const { data, error: err } = await supabase
     .from("colonias")
-    .select("*, materiales(nombre), tipos_superficie(nombre)")
+    .select("*, alcaldias(nombre), materiales(nombre), tipos_superficie(nombre)")
     .eq("id", v.id)
     .maybeSingle();
 
@@ -24,6 +24,7 @@ export default async function handler(req, res) {
   // aFront ignora los objetos anidados, por eso agrego los nombres a mano
   return ok(res, {
     ...aFront(data),
+    alcaldia: data.alcaldias?.nombre ?? null,
     material: data.materiales?.nombre ?? null,
     superficie: data.tipos_superficie?.nombre ?? null,
   });
