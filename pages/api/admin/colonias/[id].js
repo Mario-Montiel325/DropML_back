@@ -8,8 +8,8 @@ import { CAMPOS_DATOS, validarSimulacion } from '@/lib/validacion/simulacion';
 export default soloAdmin(async (req, res) => {
     if (req.method !== 'PUT') return metodoNoPermitido(res, ['PUT']);
 
-    const resultadoId = validarId(req.query.id);
-    if (!resultadoId.ok) return error(res, 400, resultadoId.mensaje);
+    const id = validarId(req.query.id);
+    if (id === null) return error(res, 400, 'El id debe ser un entero positivo');
 
     const { datos, errores, valido } = await validarSimulacion(req.body, CAMPOS_DATOS);
     if (!valido) return error(res, 400, 'Revisa los datos', errores);
@@ -17,7 +17,7 @@ export default soloAdmin(async (req, res) => {
     const { data: colonia, error: errorBd } = await supabase
         .from('colonias')
         .update({ ...aBase(datos), actualizado_en: new Date().toISOString() })
-        .eq('id', resultadoId.id)
+        .eq('id', id)
         .select('*, alcaldias(nombre)')
         .maybeSingle();
 

@@ -6,13 +6,13 @@ import { validarId } from "../../../../lib/validacion/id";
 export default async function handler(req, res) {
   if (req.method !== "GET") return metodoNoPermitido(res, ["GET"]);
 
-  const v = validarId(req.query.id);
-  if (!v.ok) return error(res, 400, v.mensaje);
+  const id = validarId(req.query.id);
+  if (id === null) return error(res, 400, 'El id debe ser un entero positivo');
 
   const { data, error: err } = await supabase
     .from("colonias")
     .select("id, nombre")
-    .eq("alcaldia_id", v.id)
+    .eq("alcaldia_id", id)
     .order("nombre");
 
   if (err) {
