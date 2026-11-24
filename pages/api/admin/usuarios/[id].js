@@ -7,15 +7,15 @@ export default soloAdmin(async (req, res) => {
     if (req.method !== 'PATCH') return metodoNoPermitido(res, ['PATCH']);
 
     // El [id] de la URL llega como texto en req.query.id. validarId (de Yair) revisa que sea entero positivo.
-    const resultadoId = validarId(req.query.id);
-    if (!resultadoId.ok) return error(res, 400, resultadoId.mensaje);
+    const id = validarId(req.query.id);
+    if (id === null) return error(res, 400, 'El id debe ser un entero positivo');
 
     // Solo se acepta un booleano de verdad: "false" como texto o 0 no cuentan.
     const activo = req.body?.activo;
     if (typeof activo !== 'boolean') return error(res, 400, 'El campo activo debe ser true o false');
 
     // Si el admin se desactiva a sí mismo, nadie podría volver a entrar al panel.
-    if (resultadoId.id === req.usuario.id) {
+    if (id === req.usuario.id) {
         return error(res, 400, 'No puedes desactivar tu propia cuenta');
     }
 
@@ -23,7 +23,7 @@ export default soloAdmin(async (req, res) => {
     const { data: usuario, error: errorBd } = await supabase
         .from('usuarios')
         .update({ activo })
-        .eq('id', resultadoId.id)
+        .eq('id', id)
         .select('id, nombre, correo, rol, activo')
         .maybeSingle();
 
