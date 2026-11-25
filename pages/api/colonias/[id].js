@@ -1,9 +1,10 @@
 import { supabase } from "../../../lib/supabase";
-import { ok, error, metodoNoPermitido } from "../../../lib/respuesta";
+import { ok, error, metodoNoPermitido, preflight } from "../../../lib/respuesta";
 import { aFront } from "../../../lib/mapeo";
 import { validarId } from "../../../lib/validacion/id";
 
 export default async function handler(req, res) {
+  if (preflight(req, res)) return;
   if (req.method !== "GET") return metodoNoPermitido(res, ["GET"]);
 
   const id = validarId(req.query.id);
