@@ -1,8 +1,9 @@
 import { supabase } from "../../../lib/supabase";
-import { ok, error, metodoNoPermitido } from "../../../lib/respuesta";
+import { ok, error, metodoNoPermitido, preflight } from "../../../lib/respuesta";
 import { aFront } from "../../../lib/mapeo";
 
 export default async function handler(req, res) {
+  if (preflight(req, res)) return;
   if (req.method !== "GET") return metodoNoPermitido(res, ["GET"]);
 
   const { data, error: err } = await supabase
