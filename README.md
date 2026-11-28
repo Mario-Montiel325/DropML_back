@@ -4,7 +4,7 @@ Instituto Politécnico Nacional
 
 CECyT 9 "Juan de Dios Bátiz"  Grupo 5IV7
 
-Integrantes
+Integrantes:
 
 - Castillo Romero José Enrique
 - Lagarde Herrera Melani Yorjed
